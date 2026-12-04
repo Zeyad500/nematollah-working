@@ -1,4 +1,16 @@
 import { useState } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ComposedChart,
+  Legend,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -41,6 +53,18 @@ const date = (s: string) => {
 };
 const day = () =>
   new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
+const cairoDateKey = (value: unknown) => {
+  const raw = String(value ?? "").replace(" ", "T");
+  const parsed = new Date(/Z$|[+-]\\d{2}:\\d{2}$/.test(raw) ? raw : raw + "Z");
+  return Number.isNaN(parsed.getTime())
+    ? String(value ?? "").slice(0, 10)
+    : new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(parsed);
+};
 const nav = [
   ["dashboard", "Dashboard", LayoutDashboard],
   ["inventory", "Inventory Management", Package],
@@ -748,6 +772,94 @@ export default function Operations({
     p => !p.archived && p.stock <= p.reorderPoint
   );
   const activeProducts = d.products.filter(p => !p.archived);
+  const [cairoYear, cairoMonth, cairoDay] = day().split("-").map(Number);
+  const monthPeriods = Array.from({ length: 12 }, (_, index) => {
+    const period = new Date(Date.UTC(cairoYear, cairoMonth - 1 - (11 - index), 1));
+    const key = period.toISOString().slice(0, 7);
+    return {
+      key,
+      label: period.toLocaleDateString("en", {
+        month: "short",
+        year: "2-digit",
+        timeZone: "UTC",
+      }),
+      sales: 0,
+      grossProfit: 0,
+      expenses: 0,
+      operatingProfit: 0,
+    };
+  });
+  const dailyPeriods = Array.from({ length: 14 }, (_, index) => {
+    const period = new Date(Date.UTC(cairoYear, cairoMonth - 1, cairoDay - 13 + index));
+    return {
+      key: period.toISOString().slice(0, 10),
+      label: period.toLocaleDateString("en", {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+      }),
+      sales: 0,
+      grossProfit: 0,
+      expenses: 0,
+      operatingProfit: 0,
+    };
+  });
+  const monthByKey = new Map(monthPeriods.map(period => [period.key, period]));
+  const dayByKey = new Map(dailyPeriods.map(period => [period.key, period]));
+  const chartSaleById = new Map(liveSales.map(sale => [sale.id, sale]));
+  liveSales.forEach(sale => {
+    const dateKey = cairoDateKey(sale.createdAt);
+    const month = monthByKey.get(dateKey.slice(0, 7));
+    const dayPeriod = dayByKey.get(dateKey);
+    const revenue = Number(sale.subtotal || 0) - Number(sale.discount || 0);
+    const grossProfit = revenue - Number(sale.cost || 0);
+    if (month) {
+      month.sales += revenue;
+      month.grossProfit += grossProfit;
+    }
+    if (dayPeriod) {
+      dayPeriod.sales += revenue;
+      dayPeriod.grossProfit += grossProfit;
+    }
+  });
+  if (manager) {
+    d.expenses.forEach(expenseRecord => {
+      const dateKey = String(expenseRecord.date || "").slice(0, 10);
+      const amount = Number(expenseRecord.amount || 0);
+      const month = monthByKey.get(dateKey.slice(0, 7));
+      const dayPeriod = dayByKey.get(dateKey);
+      if (month) month.expenses += amount;
+      if (dayPeriod) dayPeriod.expenses += amount;
+    });
+  }
+  monthPeriods.forEach(period => {
+    period.operatingProfit = period.grossProfit - period.expenses;
+  });
+  dailyPeriods.forEach(period => {
+    period.operatingProfit = period.grossProfit - period.expenses;
+  });
+  const productPerformance = new Map<
+    number,
+    { name: string; sales: number; grossProfit: number }
+  >();
+  d.lines.forEach(line => {
+    if (!chartSaleById.has(line.saleId)) return;
+    const current = productPerformance.get(line.productId) || {
+      name: line.name,
+      sales: 0,
+      grossProfit: 0,
+    };
+    const revenue =
+      Number(line.price || 0) * Number(line.quantity || 0) -
+      Number(line.discount || 0);
+    current.sales += revenue;
+    current.grossProfit +=
+      revenue - Number(line.cost || 0) * Number(line.quantity || 0);
+    productPerformance.set(line.productId, current);
+  });
+  const productChartData = [...productPerformance.values()]
+    .sort((a, b) => b.sales - a.sales)
+    .slice(0, 8);
   const roleLabel = admin ? "Administrator" : manager ? "Manager" : "Staff";
   const initials = (user.name || "N")
     .split(/\s+/)
@@ -1175,6 +1287,84 @@ export default function Operations({
                       );
                     })}
                   </div>
+                  <section className="op-analytics-grid" aria-label="Sales analytics">
+                    <article className="op-card op-chart-card">
+                      <div className="op-section-head">
+                        <div>
+                          <h2>Monthly sales & operating profit</h2>
+                          <p className="op-chart-subtitle">Last 12 months · before tax</p>
+                        </div>
+                      </div>
+                      <div className="op-chart">
+                        <ResponsiveContainer width="100%" height={300}>
+                          <ComposedChart data={monthPeriods} margin={{ top: 8, right: 12, left: 4, bottom: 4 }}>
+                            <CartesianGrid stroke="#edf1ef" vertical={false} />
+                            <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "#7b8792", fontSize: 11 }} />
+                            <YAxis axisLine={false} tickLine={false} tick={{ fill: "#7b8792", fontSize: 11 }} tickFormatter={value => cash(Number(value))} width={88} />
+                            <Tooltip
+                              formatter={(value: number, name: string) => [cash(Number(value)), name]}
+                              contentStyle={{ border: "1px solid #e4e8ec", borderRadius: 8, fontSize: 12 }}
+                            />
+                            <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
+                            <Bar dataKey="sales" name="Total sales" fill="#142c2a" radius={[4, 4, 0, 0]} maxBarSize={30} />
+                            {manager && <Line type="monotone" dataKey="operatingProfit" name="Operating profit" stroke="#8aa77d" strokeWidth={3} dot={{ r: 3 }} />}
+                          </ComposedChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </article>
+                    <article className="op-card op-chart-card">
+                      <div className="op-section-head">
+                        <div>
+                          <h2>Daily sales & operating profit</h2>
+                          <p className="op-chart-subtitle">Last 14 days · before tax</p>
+                        </div>
+                      </div>
+                      <div className="op-chart">
+                        <ResponsiveContainer width="100%" height={280}>
+                          <ComposedChart data={dailyPeriods} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
+                            <CartesianGrid stroke="#edf1ef" vertical={false} />
+                            <XAxis dataKey="label" axisLine={false} tickLine={false} interval={1} tick={{ fill: "#7b8792", fontSize: 10 }} />
+                            <YAxis axisLine={false} tickLine={false} tick={{ fill: "#7b8792", fontSize: 10 }} tickFormatter={value => cash(Number(value))} width={78} />
+                            <Tooltip
+                              formatter={(value: number, name: string) => [cash(Number(value)), name]}
+                              contentStyle={{ border: "1px solid #e4e8ec", borderRadius: 8, fontSize: 12 }}
+                            />
+                            <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
+                            <Bar dataKey="sales" name="Total sales" fill="#142c2a" radius={[4, 4, 0, 0]} maxBarSize={22} />
+                            {manager && <Line type="monotone" dataKey="operatingProfit" name="Operating profit" stroke="#8aa77d" strokeWidth={2.5} dot={false} />}
+                          </ComposedChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </article>
+                    <article className="op-card op-chart-card">
+                      <div className="op-section-head">
+                        <div>
+                          <h2>Sales by product</h2>
+                          <p className="op-chart-subtitle">{manager ? "Top 8 products · gross profit before operating expenses" : "Top 8 products · based on your sales"}</p>
+                        </div>
+                      </div>
+                      {productChartData.length ? (
+                        <div className="op-chart">
+                          <ResponsiveContainer width="100%" height={280}>
+                            <BarChart data={productChartData} layout="vertical" margin={{ top: 4, right: 12, left: 8, bottom: 4 }}>
+                              <CartesianGrid stroke="#edf1ef" horizontal={false} />
+                              <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: "#7b8792", fontSize: 10 }} tickFormatter={value => cash(Number(value))} />
+                              <YAxis type="category" dataKey="name" axisLine={false} tickLine={false} width={112} tick={{ fill: "#52605c", fontSize: 11 }} />
+                              <Tooltip
+                                formatter={(value: number, name: string) => [cash(Number(value)), name]}
+                                contentStyle={{ border: "1px solid #e4e8ec", borderRadius: 8, fontSize: 12 }}
+                              />
+                              <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
+                              <Bar dataKey="sales" name="Total sales" fill="#142c2a" radius={[0, 4, 4, 0]} maxBarSize={18} />
+                              {manager && <Bar dataKey="grossProfit" name="Gross profit" fill="#a8bd92" radius={[0, 4, 4, 0]} maxBarSize={18} />}
+                            </BarChart>
+                          </ResponsiveContainer>
+                        </div>
+                      ) : (
+                        <div className="op-chart-empty">Product sales will appear here once transactions are recorded.</div>
+                      )}
+                    </article>
+                  </section>
                   <div className="op-grid">
                     <section className="op-card">
                       <h2>Stock requiring attention</h2>
