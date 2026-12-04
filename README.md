@@ -1,10 +1,16 @@
-# Nematollah — private working source
+# Nematollah — working source
 
 This repository contains the upgraded working source from Nematollah_Upgrade_v2.zip (29 November 2026), including the restored mint interface and mobile layout fixes.
 
+## Live dashboard
+
+[Open Nematollah Store Management](https://nematollah-store-suite-kappa.vercel.app/dashboard)
+
+The live application requires its own approved account. GitHub collaboration access does not sign you into the store.
+
 ## Collaboration
 
-Edit and commit code here. This repository is private and is not connected to automatic production deployment. Changes reach the live system only when the owner deploys them manually. The preserved original source archive is maintained separately and is not part of this repository.
+Edit and commit code here. This repository is public and is not connected to automatic production deployment. Changes reach the live system only when the owner deploys them manually. The preserved original source archive is maintained separately and is not part of this repository.
 
 ## Local setup
 
