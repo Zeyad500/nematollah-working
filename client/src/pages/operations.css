@@ -1183,7 +1183,6 @@
 }
 
 
-/* Dashboard analytics — matches the existing Nematollah card and mint palette. */
 .op-analytics-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
