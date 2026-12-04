@@ -1181,3 +1181,48 @@
     overflow: visible;
   }
 }
+
+
+/* Dashboard analytics — matches the existing Nematollah card and mint palette. */
+.op-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0 0 28px;
+}
+.op-chart-card {
+  min-width: 0;
+  margin: 0;
+  padding: 22px;
+}
+.op-chart-card .op-section-head {
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.op-chart-card .op-section-head h2 {
+  margin: 0;
+}
+.op-chart-caption {
+  color: #79958a;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.op-chart {
+  width: 100%;
+  height: 290px;
+  min-width: 0;
+}
+.op-chart-note {
+  margin: 8px 0 0;
+  color: #79958a;
+  font-size: 10px;
+  line-height: 1.5;
+}
+@media (max-width: 1150px) {
+  .op-analytics-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .op-chart-card { padding: 16px; }
+  .op-chart { height: 260px; }
+  .op-chart-caption { white-space: normal; text-align: right; }
+}
