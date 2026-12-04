@@ -1183,23 +1183,29 @@
 }
 
 
+/* Dashboard analytics stay grouped between the KPIs and operational lists. */
 .op-analytics-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: stretch;
   gap: 20px;
   margin: 0 0 28px;
 }
 .op-chart-card {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   margin: 0;
   padding: 22px;
 }
 .op-chart-card .op-section-head {
   align-items: flex-start;
-  margin-bottom: 10px;
+  min-height: 42px;
+  margin-bottom: 12px;
 }
 .op-chart-card .op-section-head h2 {
   margin: 0;
+  line-height: 1.35;
 }
 .op-chart-caption {
   color: #79958a;
@@ -1208,8 +1214,9 @@
 }
 .op-chart {
   width: 100%;
-  height: 290px;
+  height: 300px;
   min-width: 0;
+  flex: 1 0 auto;
 }
 .op-chart-note {
   margin: 8px 0 0;
@@ -1217,24 +1224,18 @@
   font-size: 10px;
   line-height: 1.5;
 }
-@media (max-width: 1150px) {
-  .op-analytics-grid { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 760px) {
-  .op-chart-card { padding: 16px; }
-  .op-chart { height: 260px; }
-  .op-chart-caption { white-space: normal; text-align: right; }
-}
-
-
-/* Small additions for the dashboard analytics markup. */
 .op-analytics-grid .op-chart-card:first-child {
   grid-column: 1 / -1;
+}
+.op-analytics-grid .op-chart-card:nth-child(2),
+.op-analytics-grid .op-chart-card:nth-child(3) {
+  grid-column: span 6;
 }
 .op-chart-subtitle {
   margin: 5px 0 0;
   color: #79958a;
   font-size: 11px;
+  line-height: 1.5;
 }
 .op-chart-empty {
   min-height: 280px;
@@ -1243,4 +1244,26 @@
   color: #8a959f;
   font-size: 13px;
   text-align: center;
+}
+@media (max-width: 1100px) {
+  .op-analytics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .op-analytics-grid .op-chart-card:first-child,
+  .op-analytics-grid .op-chart-card:nth-child(2),
+  .op-analytics-grid .op-chart-card:nth-child(3) {
+    grid-column: 1;
+  }
+}
+@media (max-width: 760px) {
+  .op-chart-card {
+    padding: 16px;
+  }
+  .op-chart {
+    height: 270px;
+  }
+  .op-chart-caption {
+    white-space: normal;
+    text-align: right;
+  }
 }
