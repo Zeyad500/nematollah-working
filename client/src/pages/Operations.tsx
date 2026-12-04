@@ -1291,18 +1291,18 @@ export default function Operations({
                     <article className="op-card op-chart-card">
                       <div className="op-section-head">
                         <div>
-                          <h2>Monthly sales & operating profit</h2>
+                          <h2>{manager ? "Monthly sales & operating profit" : "Monthly sales"}</h2>
                           <p className="op-chart-subtitle">Last 12 months · before tax</p>
                         </div>
                       </div>
                       <div className="op-chart">
-                        <ResponsiveContainer width="100%" height={300}>
+                        <ResponsiveContainer width="100%" height="100%">
                           <ComposedChart data={monthPeriods} margin={{ top: 8, right: 12, left: 4, bottom: 4 }}>
                             <CartesianGrid stroke="#edf1ef" vertical={false} />
                             <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "#7b8792", fontSize: 11 }} />
                             <YAxis axisLine={false} tickLine={false} tick={{ fill: "#7b8792", fontSize: 11 }} tickFormatter={value => cash(Number(value))} width={88} />
                             <Tooltip
-                              formatter={(value: number, name: string) => [cash(Number(value)), name]}
+                              formatter={(value, name) => [cash(Number(value)), name]}
                               contentStyle={{ border: "1px solid #e4e8ec", borderRadius: 8, fontSize: 12 }}
                             />
                             <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
@@ -1315,18 +1315,18 @@ export default function Operations({
                     <article className="op-card op-chart-card">
                       <div className="op-section-head">
                         <div>
-                          <h2>Daily sales & operating profit</h2>
+                          <h2>{manager ? "Daily sales & operating profit" : "Daily sales"}</h2>
                           <p className="op-chart-subtitle">Last 14 days · before tax</p>
                         </div>
                       </div>
                       <div className="op-chart">
-                        <ResponsiveContainer width="100%" height={280}>
+                        <ResponsiveContainer width="100%" height="100%">
                           <ComposedChart data={dailyPeriods} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
                             <CartesianGrid stroke="#edf1ef" vertical={false} />
                             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={1} tick={{ fill: "#7b8792", fontSize: 10 }} />
                             <YAxis axisLine={false} tickLine={false} tick={{ fill: "#7b8792", fontSize: 10 }} tickFormatter={value => cash(Number(value))} width={78} />
                             <Tooltip
-                              formatter={(value: number, name: string) => [cash(Number(value)), name]}
+                              formatter={(value, name) => [cash(Number(value)), name]}
                               contentStyle={{ border: "1px solid #e4e8ec", borderRadius: 8, fontSize: 12 }}
                             />
                             <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
@@ -1345,13 +1345,13 @@ export default function Operations({
                       </div>
                       {productChartData.length ? (
                         <div className="op-chart">
-                          <ResponsiveContainer width="100%" height={280}>
+                          <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={productChartData} layout="vertical" margin={{ top: 4, right: 12, left: 8, bottom: 4 }}>
                               <CartesianGrid stroke="#edf1ef" horizontal={false} />
                               <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: "#7b8792", fontSize: 10 }} tickFormatter={value => cash(Number(value))} />
                               <YAxis type="category" dataKey="name" axisLine={false} tickLine={false} width={112} tick={{ fill: "#52605c", fontSize: 11 }} />
                               <Tooltip
-                                formatter={(value: number, name: string) => [cash(Number(value)), name]}
+                                formatter={(value, name) => [cash(Number(value)), name]}
                                 contentStyle={{ border: "1px solid #e4e8ec", borderRadius: 8, fontSize: 12 }}
                               />
                               <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
