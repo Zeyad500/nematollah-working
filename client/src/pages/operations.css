@@ -1226,3 +1226,46 @@
   .op-chart { height: 260px; }
   .op-chart-caption { white-space: normal; text-align: right; }
 }
+
+
+/* Dashboard analytics — uses the existing Nematollah palette and card system. */
+.op-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+  align-items: stretch;
+}
+.op-analytics-grid .op-chart-card {
+  margin: 0;
+  min-width: 0;
+}
+.op-analytics-grid .op-chart-card:first-child {
+  grid-column: 1 / -1;
+}
+.op-chart {
+  width: 100%;
+  min-width: 0;
+  height: 300px;
+}
+.op-chart-subtitle {
+  margin: 5px 0 0;
+  color: #7b8792;
+  font-size: 11px;
+}
+.op-chart-empty {
+  min-height: 280px;
+  display: grid;
+  place-items: center;
+  color: #8a959f;
+  font-size: 13px;
+  text-align: center;
+}
+@media (max-width: 900px) {
+  .op-analytics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .op-analytics-grid .op-chart-card:first-child {
+    grid-column: auto;
+  }
+}
