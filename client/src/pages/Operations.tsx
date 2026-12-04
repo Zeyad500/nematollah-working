@@ -55,7 +55,7 @@ const day = () =>
   new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
 const cairoDateKey = (value: unknown) => {
   const raw = String(value ?? "").replace(" ", "T");
-  const parsed = new Date(/Z$|[+-]\\d{2}:\\d{2}$/.test(raw) ? raw : raw + "Z");
+  const parsed = new Date(/Z$|[+-]\d{2}:\d{2}$/.test(raw) ? raw : raw + "Z");
   return Number.isNaN(parsed.getTime())
     ? String(value ?? "").slice(0, 10)
     : new Intl.DateTimeFormat("en-CA", {
