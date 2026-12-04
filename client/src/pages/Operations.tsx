@@ -1381,7 +1381,7 @@ export default function Operations({
                             <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "#7b8792", fontSize: 11 }} />
                             <YAxis axisLine={false} tickLine={false} tick={{ fill: "#7b8792", fontSize: 11 }} tickFormatter={value => cash(Number(value))} width={88} />
                             <Tooltip
-                              formatter={(value: number, name: string) => [cash(Number(value)), name]}
+                              formatter={(value, name) => [cash(Number(value)), name]}
                               contentStyle={{ border: "1px solid #e4e8ec", borderRadius: 8, fontSize: 12 }}
                             />
                             <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
@@ -1405,7 +1405,7 @@ export default function Operations({
                             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={1} tick={{ fill: "#7b8792", fontSize: 10 }} />
                             <YAxis axisLine={false} tickLine={false} tick={{ fill: "#7b8792", fontSize: 10 }} tickFormatter={value => cash(Number(value))} width={78} />
                             <Tooltip
-                              formatter={(value: number, name: string) => [cash(Number(value)), name]}
+                              formatter={(value, name) => [cash(Number(value)), name]}
                               contentStyle={{ border: "1px solid #e4e8ec", borderRadius: 8, fontSize: 12 }}
                             />
                             <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
@@ -1430,7 +1430,7 @@ export default function Operations({
                               <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: "#7b8792", fontSize: 10 }} tickFormatter={value => cash(Number(value))} />
                               <YAxis type="category" dataKey="name" axisLine={false} tickLine={false} width={112} tick={{ fill: "#52605c", fontSize: 11 }} />
                               <Tooltip
-                                formatter={(value: number, name: string) => [cash(Number(value)), name]}
+                                formatter={(value, name) => [cash(Number(value)), name]}
                                 contentStyle={{ border: "1px solid #e4e8ec", borderRadius: 8, fontSize: 12 }}
                               />
                               <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
